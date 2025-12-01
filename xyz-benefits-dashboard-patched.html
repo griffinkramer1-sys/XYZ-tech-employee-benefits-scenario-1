@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>XYZ Tech – Employee Benefits Decision Dashboard (Patched)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-alt: #020617;
+      --card: #020617;
+      --card-alt: #020617;
+      --accent: #22c55e;
+      --accent-soft: rgba(34,197,94,0.15);
+      --danger: #ef4444;
+      --danger-soft: rgba(239,68,68,0.15);
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --border-subtle: #1f2933;
+      --border-strong: #374151;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top left, #1e293b 0, #020617 45%, #000 100%);
+      color: var(--text-main);
+    }
+
+    .app-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    h1 {
+      font-size: 1.9rem;
+      margin: 0 0 4px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr);
+      gap: 24px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .panel {
+      background: radial-gradient(circle at top left, #111827 0, #020617 45%, #020617 100%);
+      border-radius: 18px;
+      padding: 18px 18px 20px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel h2 {
+      font-size: 1.1rem;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel h2 span.chip {
+      background: rgba(15, 23, 42, 0.8);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .control-group {
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.4);
+    }
+
+    .control-group:last-of-type {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 4px;
+    }
+
+    .control-label {
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .control-subtitle {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .control-value {
+      font-size: 0.86rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .control-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #22c55e;
+    }
+
+    input[type="number"] {
+      width: 110px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #020617;
+      color: var(--text-main);
+      font-size: 0.84rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 1100px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .kpi-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 14px;
+      padding: 10px 11px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .kpi-title {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.7rem;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+    }
+
+    .pill-dot.green {
+      background: var(--accent);
+    }
+
+    .pill-dot.yellow {
+      background: #eab308;
+    }
+
+    .pill-dot.red {
+      background: var(--danger);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      margin-bottom: 12px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .summary-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      max-width: 600px;
+    }
+
+    .summary-text strong {
+      color: #e5e7eb;
+    }
+
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .scenario-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .scenario-card {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 14px;
+      padding: 10px 11px;
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .scenario-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .scenario-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .scenario-tag {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+    }
+
+    .scenario-body {
+      font-size: 0.8rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
+      gap: 4px 10px;
+      margin-top: 6px;
+    }
+
+    .scenario-row-label {
+      color: var(--text-muted);
+    }
+
+    .scenario-row-value {
+      text-align: right;
+    }
+
+    .roi-positive {
+      background: var(--accent-soft);
+      border-color: rgba(34,197,94,0.4);
+    }
+
+    .roi-negative {
+      background: var(--danger-soft);
+      border-color: rgba(248,113,113,0.4);
+    }
+
+    .baseline-chip {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .baseline-chip code {
+      background: rgba(15, 23, 42, 0.9);
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      font-size: 0.72rem;
+      color: var(--text-main);
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header>
+    <h1>XYZ Tech – Benefits Design Decision Dashboard</h1>
+    <div class="subtitle">
+      300 entry-level employees · Current turnover: <strong>10%</strong> (30 employees, $1.65M annual cost) · Goal: retention & positive ROI
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- LEFT: CONTROLS -->
+    <section class="panel">
+      <h2>
+        Benefits levers
+        <span class="chip">Adjust and compare ROI vs current package</span>
+      </h2>
+
+      <!-- Remote Days -->
+      <div class="control-group">
+        <div class="control-header">
+          <div>
+            <div class="control-label">Remote days per week</div>
+            <div class="control-subtitle">0–5 days · Cost: $0 (infrastructure already in place)</div>
+          </div>
+          <div class="control-value"><span id="remoteDaysDisplay">2</span> days</div>
+        </div>
+        <div class="control-row">
+          <input id="remoteDays" type="range" min="0" max="5" step="1" value="2" />
+        </div>
+      </div>
+
+      <!-- Social Events -->
+      <div class="control-group">
+        <div class="control-header">
+          <div>
+            <div class="control-label">Social events per month</div>
+            <div class="control-subtitle">0–8 events · $75 per person per event</div>
+          </div>
+          <div class="control-value"><span id="socialEventsDisplay">0.33</span> /month</div>
+        </div>
+        <div class="control-row">
+          <input id="socialEvents" type="range" min="0" max="8" step="0.1" value="0.33" />
+        </div>
+      </div>
+
+      <!-- Professional Development Budget -->
+      <div class="control-group">
+        <div class="control-header">
+          <div>
+            <div class="control-label">Professional development budget (USD per employee per year)</div>
+            <div class="control-subtitle">$0 – $20,000 · Dollar-for-dollar cost</div>
+          </div>
+          <div class="control-value">$<span id="profDevDisplay">500</span> /year</div>
+        </div>
+        <div class="control-row">
+          <input id="profDev" type="range" min="0" max="20000" step="100" value="500" />
+          <input id="profDevNumber" type="number" min="0" max="20000" step="100" value="500" />
+        </div>
+      </div>
+
+      <!-- Manager 1:1s -->
+      <div class="control-group">
+        <div class="control-header">
+          <div>
+            <div class="control-label">Manager one-on-ones per month</div>
+            <div class="control-subtitle">0–8 meetings · $50 per meeting</div>
+          </div>
+          <div class="control-value"><span id="oneOnOnesDisplay">1</span> /month</div>
+        </div>
+        <div class="control-row">
+          <input id="oneOnOnes" type="range" min="0" max="8" step="1" value="1" />
+        </div>
+      </div>
+
+      <div class="baseline-chip">
+        Current package = <code>2 days remote · 0.33 events/month · $500 prof dev · 1 1:1/month</code><br/>
+        Current annual benefits spend = <code>$1,400 per employee · $420,000 total</code>
+      </div>
+    </section>
+
+    <!-- RIGHT: RESULTS -->
+    <section class="panel">
+      <h2>
+        Predicted outcomes
+        <span class="chip">Regression-based satisfaction + turnover scenarios</span>
+      </h2>
+
+      <!-- KPI GRID -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-title">Predicted satisfaction</div>
+          <div class="kpi-value" id="satisfactionScore">69.0</div>
+          <div class="kpi-sub">
+            Based on: 45 + 6.5×Remote + 4.5×Social + 5×(ProfDev/1000) + 8×1:1s<br/>
+            <span id="satisfactionBandText">Band: 65–75 (used for turnover ranges)</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-title">Average scenario turnover</div>
+          <div class="kpi-value"><span id="avgTurnoverPct">10.0%</span></div>
+          <div class="kpi-sub">
+            ≈ <span id="avgTurnoverEmployees">30</span> employees leaving
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-title">Benefits cost (per employee)</div>
+          <div class="kpi-value" id="benefitsPerEmployee">$1,400</div>
+          <div class="kpi-sub">
+            Total company benefits: <span id="benefitsTotal">$420,000</span>
+          </div>
+        </div>
+
+        <div class="kpi-card" id="roiKpiCard">
+          <div class="kpi-title">Net ROI (avg scenario)</div>
+          <div class="kpi-value" id="netRoiAvg">$0</div>
+          <div class="kpi-sub">
+            <span id="roiTag" class="pill">
+              <span class="pill-dot green"></span>
+              <span id="roiTagText">Neutral vs current</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUMMARY / NARRATIVE -->
+      <div class="summary-row">
+        <div class="summary-text" id="summaryText">
+          With these settings, average-case turnover is <strong>10.0%</strong> (~<strong>30</strong> employees),
+          with <strong>$1,650,000</strong> in turnover costs and a net ROI of <strong>$0</strong> compared to the current package.
+        </div>
+        <div class="pill">
+          <span class="pill-dot green"></span> Best
+          <span class="pill-dot yellow"></span> Average
+          <span class="pill-dot red"></span> Worst
+        </div>
+      </div>
+
+      <!-- SENSITIVITY ANALYSIS -->
+      <div class="scenario-grid">
+        <!-- Best Case -->
+        <div class="scenario-card" id="bestCard">
+          <div class="scenario-header">
+            <div class="scenario-title">Best case</div>
+            <div class="scenario-tag">Lower bound turnover</div>
+          </div>
+          <div class="scenario-body">
+            <div class="scenario-row-label">Turnover rate</div>
+            <div class="scenario-row-value" id="bestTurnoverPct">10.0%</div>
+
+            <div class="scenario-row-label">Employees leaving</div>
+            <div class="scenario-row-value" id="bestEmployees">30</div>
+
+            <div class="scenario-row-label">Turnover cost</div>
+            <div class="scenario-row-value" id="bestTurnoverCost">$1,650,000</div>
+
+            <div class="scenario-row-label">Turnover savings</div>
+            <div class="scenario-row-value" id="bestSavings">$0</div>
+
+            <div class="scenario-row-label">Extra benefits investment</div>
+            <div class="scenario-row-value" id="extraInvestmentBest">$0</div>
+
+            <div class="scenario-row-label"><strong>Net ROI</strong></div>
+            <div class="scenario-row-value" id="bestNetRoi"><strong>$0</strong></div>
+          </div>
+        </div>
+
+        <!-- Average Case -->
+        <div class="scenario-card" id="avgCard">
+          <div class="scenario-header">
+            <div class="scenario-title">Average case</div>
+            <div class="scenario-tag">Midpoint turnover</div>
+          </div>
+          <div class="scenario-body">
+            <div class="scenario-row-label">Turnover rate</div>
+            <div class="scenario-row-value" id="avgTurnoverPctDetail">10.0%</div>
+
+            <div class="scenario-row-label">Employees leaving</div>
+            <div class="scenario-row-value" id="avgEmployeesDetail">30</div>
+
+            <div class="scenario-row-label">Turnover cost</div>
+            <div class="scenario-row-value" id="avgTurnoverCost">$1,650,000</div>
+
+            <div class="scenario-row-label">Turnover savings</div>
+            <div class="scenario-row-value" id="avgSavings">$0</div>
+
+            <div class="scenario-row-label">Extra benefits investment</div>
+            <div class="scenario-row-value" id="extraInvestmentAvg">$0</div>
+
+            <div class="scenario-row-label"><strong>Net ROI</strong></div>
+            <div class="scenario-row-value" id="avgNetRoi"><strong>$0</strong></div>
+          </div>
+        </div>
+
+        <!-- Worst Case -->
+        <div class="scenario-card" id="worstCard">
+          <div class="scenario-header">
+            <div class="scenario-title">Worst case</div>
+            <div class="scenario-tag">Upper bound turnover</div>
+          </div>
+          <div class="scenario-body">
+            <div class="scenario-row-label">Turnover rate</div>
+            <div class="scenario-row-value" id="worstTurnoverPct">10.0%</div>
+
+            <div class="scenario-row-label">Employees leaving</div>
+            <div class="scenario-row-value" id="worstEmployees">30</div>
+
+            <div class="scenario-row-label">Turnover cost</div>
+            <div class="scenario-row-value" id="worstTurnoverCost">$1,650,000</div>
+
+            <div class="scenario-row-label">Turnover savings</div>
+            <div class="scenario-row-value" id="worstSavings">$0</div>
+
+            <div class="scenario-row-label">Extra benefits investment</div>
+            <div class="scenario-row-value" id="extraInvestmentWorst">$0</div>
+
+            <div class="scenario-row-label"><strong>Net ROI</strong></div>
+            <div class="scenario-row-value" id="worstNetRoi"><strong>$0</strong></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </div>
+</div>
+
+<script>
+  // Constants
+  const EMPLOYEES = 300;
+  const BASELINE_TURNOVER_RATE = 0.10;
+  const REPLACEMENT_COST_PER_EMPLOYEE = 55000;
+  const BASELINE_TURNOVER_COST = EMPLOYEES * BASELINE_TURNOVER_RATE * REPLACEMENT_COST_PER_EMPLOYEE; // 1,650,000
+  const BASELINE_BENEFITS_PER_EMPLOYEE = 1400;
+
+  // DOM elements
+  const remoteDaysInput = document.getElementById("remoteDays");
+  const socialEventsInput = document.getElementById("socialEvents");
+  const profDevInput = document.getElementById("profDev");
+  const profDevNumber = document.getElementById("profDevNumber");
+  const oneOnOnesInput = document.getElementById("oneOnOnes");
+
+  const remoteDaysDisplay = document.getElementById("remoteDaysDisplay");
+  const socialEventsDisplay = document.getElementById("socialEventsDisplay");
+  const profDevDisplay = document.getElementById("profDevDisplay");
+  const oneOnOnesDisplay = document.getElementById("oneOnOnesDisplay");
+
+  const satisfactionScoreEl = document.getElementById("satisfactionScore");
+  const satisfactionBandTextEl = document.getElementById("satisfactionBandText");
+  const avgTurnoverPctEl = document.getElementById("avgTurnoverPct");
+  const avgTurnoverEmployeesEl = document.getElementById("avgTurnoverEmployees");
+
+  const benefitsPerEmployeeEl = document.getElementById("benefitsPerEmployee");
+  const benefitsTotalEl = document.getElementById("benefitsTotal");
+  const netRoiAvgEl = document.getElementById("netRoiAvg");
+  const roiTagEl = document.getElementById("roiTag");
+  const roiTagTextEl = document.getElementById("roiTagText");
+  const roiKpiCard = document.getElementById("roiKpiCard");
+
+  const summaryTextEl = document.getElementById("summaryText");
+
+  // Scenario elements
+  const bestTurnoverPctEl = document.getElementById("bestTurnoverPct");
+  const bestEmployeesEl = document.getElementById("bestEmployees");
+  const bestTurnoverCostEl = document.getElementById("bestTurnoverCost");
+  const bestSavingsEl = document.getElementById("bestSavings");
+  const bestNetRoiEl = document.getElementById("bestNetRoi");
+  const extraInvestmentBestEl = document.getElementById("extraInvestmentBest");
+
+  const avgTurnoverPctDetailEl = document.getElementById("avgTurnoverPctDetail");
+  const avgEmployeesDetailEl = document.getElementById("avgEmployeesDetail");
+  const avgTurnoverCostEl = document.getElementById("avgTurnoverCost");
+  const avgSavingsEl = document.getElementById("avgSavings");
+  const avgNetRoiEl = document.getElementById("avgNetRoi");
+  const extraInvestmentAvgEl = document.getElementById("extraInvestmentAvg");
+
+  const worstTurnoverPctEl = document.getElementById("worstTurnoverPct");
+  const worstEmployeesEl = document.getElementById("worstEmployees");
+  const worstTurnoverCostEl = document.getElementById("worstTurnoverCost");
+  const worstSavingsEl = document.getElementById("worstSavings");
+  const worstNetRoiEl = document.getElementById("worstNetRoi");
+  const extraInvestmentWorstEl = document.getElementById("extraInvestmentWorst");
+
+  const bestCard = document.getElementById("bestCard");
+  const avgCard = document.getElementById("avgCard");
+  const worstCard = document.getElementById("worstCard");
+
+  // Formatting helpers
+  function formatMoney(value, decimals = 0) {
+    return value.toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: decimals,
+      minimumFractionDigits: decimals
+    });
+  }
+
+  function formatPercent(value, decimals = 1) {
+    return (value * 100).toFixed(decimals) + "%";
+  }
+
+  function getInputs() {
+    const remoteDays = parseFloat(remoteDaysInput.value);
+    const socialEvents = parseFloat(socialEventsInput.value);
+    const profDev = parseFloat(profDevInput.value);
+    const oneOnOnes = parseFloat(oneOnOnesInput.value);
+    return { remoteDays, socialEvents, profDev, oneOnOnes };
+  }
+
+  // Regression model
+  function computeSatisfaction(remoteDays, socialEvents, profDev, oneOnOnes) {
+    const profDevThousands = profDev / 1000.0;
+    const intercept = 45.0;
+    const score =
+      intercept +
+      6.5 * remoteDays +
+      4.5 * socialEvents +
+      5.0 * profDevThousands +
+      8.0 * oneOnOnes;
+    return score;
+  }
+
+  // Satisfaction band label
+  function getSatisfactionBandLabel(score) {
+    if (score < 55) return "<55";
+    if (score < 65) return "55–65";
+    if (score < 75) return "65–75";
+    return ">75";
+  }
+
+  // Sensitivity mapping (uses banded satisfaction)
+  function getTurnoverRates(satisfactionScore) {
+    // Returns { best, avg, worst } as proportions
+    if (satisfactionScore < 55) {
+      return { best: 0.25, avg: 0.275, worst: 0.30 };
+    } else if (satisfactionScore < 65) {
+      return { best: 0.15, avg: 0.195, worst: 0.24 };
+    } else if (satisfactionScore < 75) {
+      return { best: 0.08, avg: 0.11, worst: 0.14 };
+    } else {
+      return { best: 0.03, avg: 0.05, worst: 0.07 };
+    }
+  }
+
+  // Benefits cost model
+  function computeBenefitsCosts(socialEvents, profDev, oneOnOnes) {
+    const socialPerEmployee = socialEvents * 12 * 75; // events/month * 12 * $75
+    const profDevPerEmployee = profDev; // $1 budget = $1 cost
+    const oneOnOnesPerEmployee = oneOnOnes * 12 * 50; // meetings/month * 12 * $50
+
+    const totalPerEmployee =
+      socialPerEmployee + profDevPerEmployee + oneOnOnesPerEmployee;
+    const totalCompany = totalPerEmployee * EMPLOYEES;
+    const extraInvestment = (totalPerEmployee - BASELINE_BENEFITS_PER_EMPLOYEE) * EMPLOYEES;
+
+    return {
+      perEmployee: totalPerEmployee,
+      totalCompany,
+      extraInvestment
+    };
+  }
+
+  function updateUI() {
+    const { remoteDays, socialEvents, profDev, oneOnOnes } = getInputs();
+
+    // Sync displays
+    remoteDaysDisplay.textContent = remoteDays.toFixed(0);
+    socialEventsDisplay.textContent = socialEvents.toFixed(2);
+    profDevDisplay.textContent = profDev.toFixed(0);
+    oneOnOnesDisplay.textContent = oneOnOnes.toFixed(0);
+    profDevNumber.value = profDev;
+
+    // Satisfaction (raw + clamped)
+    const satisfactionRaw = computeSatisfaction(
+      remoteDays,
+      socialEvents,
+      profDev,
+      oneOnOnes
+    );
+    const satisfactionClamped = Math.max(0, Math.min(100, satisfactionRaw));
+    satisfactionScoreEl.textContent = satisfactionClamped.toFixed(1);
+
+    const bandLabel = getSatisfactionBandLabel(satisfactionClamped);
+    satisfactionBandTextEl.textContent = `Band: ${bandLabel} (used for turnover ranges)`;
+
+    // Turnover rates based on clamped satisfaction
+    const { best, avg, worst } = getTurnoverRates(satisfactionClamped);
+
+    // Benefits costs
+    const { perEmployee, totalCompany, extraInvestment } =
+      computeBenefitsCosts(socialEvents, profDev, oneOnOnes);
+
+    benefitsPerEmployeeEl.textContent = formatMoney(perEmployee);
+    benefitsTotalEl.textContent = formatMoney(totalCompany);
+
+    // For KPI: average scenario
+    const avgEmployees = EMPLOYEES * avg;
+    const avgTurnoverCost = avgEmployees * REPLACEMENT_COST_PER_EMPLOYEE;
+    const avgSavings = BASELINE_TURNOVER_COST - avgTurnoverCost;
+    const netRoiAvg = avgSavings - extraInvestment;
+
+    avgTurnoverPctEl.textContent = formatPercent(avg);
+    avgTurnoverEmployeesEl.textContent = Math.round(avgEmployees);
+
+    netRoiAvgEl.textContent = formatMoney(netRoiAvg);
+
+    // ROI tag styling
+    roiTagEl.classList.remove("roi-positive", "roi-negative");
+    roiKpiCard.classList.remove("roi-positive", "roi-negative");
+    if (netRoiAvg > 0) {
+      roiTagTextEl.textContent = "Positive ROI vs current";
+      roiTagEl.classList.add("roi-positive");
+      roiKpiCard.classList.add("roi-positive");
+    } else if (netRoiAvg < 0) {
+      roiTagTextEl.textContent = "Negative ROI vs current";
+      roiTagEl.classList.add("roi-negative");
+      roiKpiCard.classList.add("roi-negative");
+    } else {
+      roiTagTextEl.textContent = "Neutral vs current";
+    }
+
+    // Summary narrative
+    summaryTextEl.innerHTML =
+      `With these settings, average-case turnover is <strong>${formatPercent(avg)}</strong>` +
+      ` (~<strong>${Math.round(avgEmployees)}</strong> employees), with ` +
+      `<strong>${formatMoney(avgTurnoverCost)}</strong> in turnover costs and a net ROI of ` +
+      `<strong>${formatMoney(netRoiAvg)}</strong> compared to the current package.`;
+
+    // Sensitivity cards
+    // Best
+    const bestEmployees = EMPLOYEES * best;
+    const bestTurnoverCost = bestEmployees * REPLACEMENT_COST_PER_EMPLOYEE;
+    const bestSavings = BASELINE_TURNOVER_COST - bestTurnoverCost;
+    const bestNetRoi = bestSavings - extraInvestment;
+
+    bestTurnoverPctEl.textContent = formatPercent(best);
+    bestEmployeesEl.textContent = Math.round(bestEmployees);
+    bestTurnoverCostEl.textContent = formatMoney(bestTurnoverCost);
+    bestSavingsEl.textContent = formatMoney(bestSavings);
+    bestNetRoiEl.textContent = formatMoney(bestNetRoi);
+    extraInvestmentBestEl.textContent = formatMoney(extraInvestment);
+
+    // Avg
+    avgTurnoverPctDetailEl.textContent = formatPercent(avg);
+    avgEmployeesDetailEl.textContent = Math.round(avgEmployees);
+    avgTurnoverCostEl.textContent = formatMoney(avgTurnoverCost);
+    avgSavingsEl.textContent = formatMoney(avgSavings);
+    avgNetRoiEl.textContent = formatMoney(netRoiAvg);
+    extraInvestmentAvgEl.textContent = formatMoney(extraInvestment);
+
+    // Worst
+    const worstEmployees = EMPLOYEES * worst;
+    const worstTurnoverCost = worstEmployees * REPLACEMENT_COST_PER_EMPLOYEE;
+    const worstSavings = BASELINE_TURNOVER_COST - worstTurnoverCost;
+    const worstNetRoi = worstSavings - extraInvestment;
+
+    worstTurnoverPctEl.textContent = formatPercent(worst);
+    worstEmployeesEl.textContent = Math.round(worstEmployees);
+    worstTurnoverCostEl.textContent = formatMoney(worstTurnoverCost);
+    worstSavingsEl.textContent = formatMoney(worstSavings);
+    worstNetRoiEl.textContent = formatMoney(worstNetRoi);
+    extraInvestmentWorstEl.textContent = formatMoney(extraInvestment);
+
+    // Scenario card ROI coloring (best & worst only for quick visual cue)
+    [bestCard, avgCard, worstCard].forEach(card => {
+      card.classList.remove("roi-positive", "roi-negative");
+    });
+    if (bestNetRoi > 0) bestCard.classList.add("roi-positive");
+    else if (bestNetRoi < 0) bestCard.classList.add("roi-negative");
+
+    if (netRoiAvg > 0) avgCard.classList.add("roi-positive");
+    else if (netRoiAvg < 0) avgCard.classList.add("roi-negative");
+
+    if (worstNetRoi > 0) worstCard.classList.add("roi-positive");
+    else if (worstNetRoi < 0) worstCard.classList.add("roi-negative");
+  }
+
+  // Event listeners
+  [remoteDaysInput, socialEventsInput, profDevInput, oneOnOnesInput].forEach(el => {
+    el.addEventListener("input", updateUI);
+  });
+
+  profDevNumber.addEventListener("input", () => {
+    let value = parseFloat(profDevNumber.value);
+    if (isNaN(value)) value = 0;
+    if (value < 0) value = 0;
+    if (value > 20000) value = 20000;
+    profDevInput.value = value;
+    updateUI();
+  });
+
+  // Initial render
+  updateUI();
+</script>
+</body>
+</html>
